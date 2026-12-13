@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kassa">
+<meta name="theme-color" content="#1f4e78">
+<title>Kassa Schnellerfassung</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--tx:#1d2733;--mut:#6b7785;--pri:#1f4e78;--pri2:#2e75b6;--bd:#d9e0e8;--red:#c62828;--grn:#1e8e3e;--chip:#e8eef5}
+@media (prefers-color-scheme:dark){:root{--bg:#101418;--card:#1b222b;--tx:#e8edf2;--mut:#98a4b1;--pri:#5b9bd5;--pri2:#7fb2e5;--bd:#2c3642;--chip:#26313d}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;padding-bottom:env(safe-area-inset-bottom)}
+header{background:#1f4e78;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 0;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0 0 8px}
+.tabs{display:flex}.tabs button{flex:1;background:none;border:0;color:#ffffffb0;font:inherit;font-size:15px;padding:10px 4px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:#fff;border-bottom-color:#fff;font-weight:600}
+.badge{background:#e07b39;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+main{max-width:560px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mut);margin:10px 0 5px;display:block}
+input,select{font:inherit;font-size:16px;width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri2);outline-offset:1px}
+.amount{font-size:30px;font-weight:600;text-align:right;padding:12px}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;font:inherit;padding:9px;border-radius:8px;color:var(--tx);cursor:pointer}
+.seg button.on{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0002}
+.seg button.on.out{color:var(--red)}.seg button.on.in{color:var(--grn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);background:var(--chip);color:var(--tx);border-radius:18px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-size:17px;font-weight:600;background:var(--pri);color:#fff;cursor:pointer;margin-top:8px}
+.btn.sec{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}.btn.red{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.sw{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.sw input{width:auto;transform:scale(1.4)}
+.item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.item:last-child{border-bottom:0}.item small{color:var(--mut);display:block;font-size:13px}
+.amt{font-weight:600;white-space:nowrap}.amt.out{color:var(--red)}.amt.in{color:var(--grn)}
+.muted{color:var(--mut);font-size:13px}.hide{display:none!important}
+ol.muted{padding-left:20px;margin:6px 0}
+textarea{width:100%;height:120px;font:12px monospace;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--card);color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9;max-width:90%;text-align:center}
+.info{font-size:13px;color:var(--mut);margin-top:8px;min-height:18px}
+</style></head><body>
+<header><h1>Kassa Schnellerfassung</h1>
+<div class="tabs" id="tabs"><button type="button" data-t="neu" class="on">Erfassen</button><button type="button" data-t="liste">Offen <span class="badge" id="cnt">0</span></button><button type="button" data-t="export">Übertragen</button><button type="button" data-t="set">Mehr</button></div></header>
+<main>
+<section id="t-neu">
+<form id="f" class="card" autocomplete="off">
+<div class="seg" id="typ"><button type="button" data-v="out" class="on out">Ausgabe</button><button type="button" data-v="in">Einnahme</button></div>
+<input id="betrag" class="amount" inputmode="decimal" placeholder="0,00 €" aria-label="Betrag" style="margin-top:10px">
+<span class="lbl">Datum</span><input type="date" id="datum">
+<span class="lbl">Kategorie</span>
+<div class="chips" id="fav"></div>
+<input id="kat" list="dlK" placeholder="oder suchen …" style="margin-top:8px" aria-label="Kategorie">
+<div class="info" id="kinfo"></div>
+<span class="lbl">Quelle</span><div class="chips" id="quelle"></div>
+<span class="lbl">Projekt (optional)</span><select id="proj"></select>
+<span class="lbl">Bemerkung (optional)</span><input id="bem" placeholder="z. B. Spar Kumberg">
+<label class="sw"><span>Spaßkonto-Ausgabe</span><input type="checkbox" id="spass"></label>
+<button class="btn" type="submit" id="sbtn">Speichern</button>
+<button class="btn sec hide" type="button" id="cancel">Abbrechen</button>
+<button class="btn red hide" type="button" id="del">Löschen</button>
+</form>
+</section>
+<section id="t-liste" class="hide"><div class="card"><div class="row" style="align-items:baseline"><b>Noch nicht übertragen</b><span class="muted" id="sum" style="text-align:right"></span></div><div id="list"></div></div>
+<div class="card"><b>Bereits übertragen (letzte 30 Tage)</b><div id="arch"></div></div></section>
+<section id="t-export" class="hide"><div class="card">
+<b>An Excel übertragen</b>
+<button class="btn" type="button" id="shareFile">Als Datei teilen (empfohlen)</button>
+<ol class="muted">
+<li>Datei per Mail an dich selbst schicken (als Anhang).</li>
+<li>Am PC den Anhang <b>Kassa_….txt</b> öffnen (Editor), <b>Strg+A</b>, <b>Strg+C</b>.</li>
+<li>In Excel die erste leere Zelle unter der Tabelle in Spalte A <b>einmal anklicken</b> (nicht doppelklicken) und <b>Strg+V</b>.</li>
+</ol>
+<button class="btn sec" type="button" id="share">Als Text teilen</button>
+<button class="btn sec" type="button" id="copy">In Zwischenablage kopieren</button>
+<p class="muted">Achtung: Im Mailtext gehen die Tabulatoren oft verloren – dann landet alles in einer Zelle. Deshalb besser „Als Datei teilen“.</p>
+<p class="info" id="einfo"></p>
+<textarea id="out" readonly aria-label="Export"></textarea>
+<button class="btn sec" type="button" id="done">Als übertragen markieren</button>
+</div></section>
+<section id="t-set" class="hide">
+<div class="card"><b>Spalte Hauptgruppe (C)</b>
+<p class="muted">„Als Wert“ funktioniert in jeder Excel-Sprache. Excel zeigt in Spalte C eventuell ein kleines grünes Dreieck (abweichende Formel) – das kann ignoriert werden.</p>
+<select id="cmode"><option value="v">Hauptgruppe als Wert (empfohlen)</option><option value="f">Formel – deutsches Excel</option><option value="fe">Formel – englisches Excel</option><option value="e">leer lassen</option></select></div>
+<div class="card"><b>Eigene Kategorie / Projekt</b>
+<span class="lbl">Neue Kategorie</span><div class="row"><input id="nk"><button class="btn" type="button" id="addk" style="margin:0;flex:0 0 90px">+</button></div>
+<span class="lbl">Neues Projekt</span><div class="row"><input id="np" placeholder="z. B. DR 2027-01 Linz"><button class="btn" type="button" id="addp" style="margin:0;flex:0 0 90px">+</button></div>
+<p class="muted">Neue Kategorien bitte auch im Excel-Blatt „Kategorien“ anlegen, neue Projekte im Blatt „Projekte“.</p></div>
+<div class="card"><b>Datensicherung</b><p class="muted">Offene Einträge liegen nur auf diesem Gerät. Regelmäßig übertragen.</p>
+<button class="btn red" type="button" id="wipe">Alle Daten dieser App löschen</button></div>
+<p class="muted" style="text-align:center">Version 2</p>
+</section>
+</main>
+<datalist id="dlK"></datalist>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+const GR={"Einkommen":["Lohn","Lohn Sonst.","Steuerausgleich"],"Haushalt (Einkäufe)":["Einkauf Haushalt","Toilleteartikel","Kaffee","Einkauf Sandra"],"Essen & Ausgehen":["Essen"],"Haus":["Einkauf Haus","Einkauf Haus Raunachmoos","Projekt Ebenholzstraße","Gemeindeabgaben","Rauchfangkehrer","Holz","Garten","Werkzeug","Rasenmäher","Motorsäge","Traktor"],"Wohnen & Energie":["Strom","Internet Telefon","ORF Zwangsbeitrag","iCloud","Bob Handyrechnung","Miete","Möbel Wohnung"],"Auto & Mobilität":["Tanken","Auto","Vignette","Parken","Maut","ÖAMTC","Motorrad"],"Versicherungen":["Wüstenrot Risikovers.","Grawe Eigenheimvers.","Raiffeisen Leben und Unfall Vers.","Grawe KFZ Vers.","Generali Rechtsschutz","GRAWE Haushaltsvers.","Wiener Städtische Auto Vers.","Uniqua Brillen Vers.","Versicherung Wohnung","Uniqua Ablebensvers.","GRAWE Motorradversicherung"],"Kredite & Darlehen":["Kredit gr u. kl","Darlehen","Kredit Bank Austria","Kredit Raika"],"Dienstreise":["Lohn DR","Essen DR","Einkauf DR","Tanken DR","Hotel DR","Auto DR","Vignette DR","Sonstiges DR","Maut DR","DR Flug"],"Gesundheit":["Aphoteke","Gesundheit","Zahnarzt","Augenarzt"],"Kinder & Schule":["Schule","Musikunterricht","Schule Wolfhard","Volkstanzkurs"],"Freizeit & Hobby":["Ausflug","Ausflug Einkauf","Ausflug Tanken","Ausflug Vignette","Sport","Alpenverein","Schnitzen","Musik","Feier","Lotto"],"Tiere":["Hühner","Legehennen","Fische","Hasen","Meerschweinchen Futter"],"Persönliches":["Kleidung","Friseur","Geschenk","Spende","Zigaretten"],"Gebühren & Strafen":["Kontoführungsgebühren","Verwaltungsstrafe","Rechtsverdreher"],"Sparen & Anlage":["Sparen"],"Sonstiges":["Sonstiges","EÜH","Büroartikel"]};
+const FAV0=["Einkauf Haushalt","Essen","Tanken","Einkauf Haus","Ausflug","Essen DR","Tanken DR","Hotel DR","Aphoteke","Kleidung","Friseur","Sonstiges"];
+const PROJ0=["Badrenovierung EG","PV-Anlage","Küche","Fenster","Raunachmoos","Ebenholzstraße","DR 2026 Berlin Zeiss Metrology Day"];
+const QUELLEN=["Bargeld/Geldbörse","Spar-App Gerhard","Spar-App Sandra","Konto","Rechnung","iPhone-Notiz"];
+const KEY='kassa_quick_v1';const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.e))S={e:[],k:[],p:[],use:{},cmode:'v',lastQ:'Bargeld/Geldbörse'};
+if(!S.v2){S.cmode='v';S.v2=true}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern fehlgeschlagen!')}};save();
+const allK=()=>[...Object.values(GR).flat(),...S.k];
+const grpOf=k=>{for(const g in GR)if(GR[g].includes(k))return g;return ''};
+const pn=s=>{s=String(s||'').replace(/\s|€/g,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:NaN};
+const eur=v=>v.toLocaleString('de-AT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const dDE=s=>s.split('-').reverse().join('.');
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+let typ='out',kat='',quelle=S.lastQ||'',editId=null;
+function favs(){const u=Object.entries(S.use).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(k=>allK().includes(k));const l=[...new Set([...u,...FAV0])].slice(0,12);
+ $('fav').innerHTML=l.map(k=>`<button type="button" class="chip ${k===kat?'on':''}" data-k="${esc(k)}">${esc(k)}</button>`).join('')}
+function quellen(){$('quelle').innerHTML=QUELLEN.map(q=>`<button type="button" class="chip ${q===quelle?'on':''}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
+function lists(){$('dlK').innerHTML=allK().map(k=>`<option value="${esc(k)}">`).join('');$('proj').innerHTML='<option value="">– kein Projekt –</option>'+[...PROJ0,...S.p].map(p=>`<option>${esc(p)}</option>`).join('')}
+function setTyp(v){typ=v;[...$('typ').children].forEach(b=>{b.className=b.dataset.v===v?'on '+v:''})}
+function kinfo(){$('kinfo').textContent=kat?('Hauptgruppe: '+(grpOf(kat)||'noch keine – in Excel im Blatt Kategorien zuordnen')):''}
+function setKat(k){kat=k;$('kat').value=k;favs();kinfo()}
+function resetF(){editId=null;$('betrag').value='';$('bem').value='';$('spass').checked=false;$('proj').value='';$('datum').value=today();setKat('');setTyp('out');
+ $('sbtn').textContent='Speichern';$('cancel').classList.add('hide');$('del').classList.add('hide')}
+function submit(e){e.preventDefault();const v=pn($('betrag').value);const k=$('kat').value.trim();
+ if(isNaN(v)||v<=0){toast('Bitte Betrag eingeben');$('betrag').focus();return}if(v>1e6){toast('Betrag unplausibel hoch');return}
+ if(!k){toast('Bitte Kategorie wählen');return}if(!allK().includes(k)){if(!confirm(`„${k}“ ist keine bekannte Kategorie. Als neue Kategorie speichern?`))return;S.k.push(k);lists()}
+ if(!$('datum').value){toast('Datum fehlt');return}
+ const it={id:editId||Date.now()+''+Math.random().toString(36).slice(2,6),d:$('datum').value,k,p:$('proj').value,b:$('bem').value.trim(),v:Math.round(v*100)/100,t:typ,q:quelle,s:$('spass').checked,x:null};
+ if(editId){const i=S.e.findIndex(x=>x.id===editId);if(i>=0)S.e[i]=it}else S.e.push(it);
+ S.use[k]=(S.use[k]||0)+1;S.lastQ=quelle;save();const d=$('datum').value;toast(editId?'Geändert':'Gespeichert ✓');resetF();$('datum').value=d;upd()}
+function edit(id){const it=S.e.find(x=>x.id===id);if(!it)return;editId=id;tab('neu');$('betrag').value=String(it.v).replace('.',',');$('datum').value=it.d;setKat(it.k);setTyp(it.t);
+ quelle=it.q;quellen();$('proj').value=it.p;$('bem').value=it.b;$('spass').checked=it.s;$('sbtn').textContent='Änderung speichern';$('cancel').classList.remove('hide');$('del').classList.remove('hide');window.scrollTo(0,0)}
+const open=()=>S.e.filter(x=>!x.x).sort((a,b)=>a.d.localeCompare(b.d));
+function itemH(x){return `<div class="item" data-id="${x.id}"><div><b>${esc(x.k)}</b><small>${dDE(x.d)} · ${esc(x.q||'')}${x.p?' · '+esc(x.p):''}${x.s?' · Spaßkonto':''}${x.b?' · '+esc(x.b):''}</small></div><div class="amt ${x.t}">${x.t==='out'?'−':'+'}${eur(x.v)}</div></div>`}
+function upd(){const o=open();$('cnt').textContent=o.length;
+ $('list').innerHTML=o.length?o.map(itemH).join(''):'<p class="muted">Keine offenen Einträge.</p>';
+ const a=o.filter(x=>x.t==='out').reduce((s,x)=>s+x.v,0),e=o.filter(x=>x.t==='in').reduce((s,x)=>s+x.v,0);$('sum').textContent=`Ausgaben ${eur(a)}${e?' · Einnahmen '+eur(e):''}`;
+ const lim=Date.now()-30*864e5;S.e=S.e.filter(x=>!x.x||x.x>lim);const ar=S.e.filter(x=>x.x).sort((a,b)=>b.d.localeCompare(a.d));
+ $('arch').innerHTML=ar.length?ar.map(itemH).join(''):'<p class="muted">–</p>';buildOut()}
+function ccell(k){switch(S.cmode){case 'v':return grpOf(k)||'? nicht zugeordnet';
+ case 'f':return '=WENN([@Kategorie]="";"";WENNFEHLER(INDEX(Kat_Gruppe;VERGLEICH([@Kategorie];Kat_Name;0));"? nicht zugeordnet"))';
+ case 'fe':return '=IF([@Kategorie]="","",IFERROR(INDEX(Kat_Gruppe,MATCH([@Kategorie],Kat_Name,0)),"? nicht zugeordnet"))';default:return ''}}
+function buildOut(){const o=open();const n=v=>String(v).replace('.',',');const cl=s=>String(s||'').replace(/[\t\r\n]/g,' ').replace(/^"/,"'\"");
+ const txt=o.map(x=>[dDE(x.d),cl(x.k),ccell(x.k),cl(x.p),cl(x.b),x.t==='in'?n(x.v):'',x.t==='out'?n(x.v):'',cl(x.q),x.s?'Ja':''].join('\t')).join('\r\n');
+ $('out').value=txt;$('einfo').textContent=o.length?`${o.length} Zeile(n) bereit.`:'Keine offenen Einträge.';return txt}
+function tab(t){['neu','liste','export','set'].forEach(x=>$('t-'+x).classList.toggle('hide',x!==t));[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t!=='neu'&&!editId)upd();$('cmode').value=S.cmode}
+async function copyOut(){const t=buildOut();if(!t){toast('Nichts zu kopieren');return}
+ try{await navigator.clipboard.writeText(t);toast('Kopiert')}catch(e){const a=$('out');a.focus();a.select();a.setSelectionRange(0,t.length);try{document.execCommand('copy');toast('Kopiert')}catch(x){toast('Bitte Text markieren und kopieren')}}}
+async function shareText(){const t=buildOut();if(!t){toast('Nichts zu teilen');return}
+ if(navigator.share){try{await navigator.share({title:'Kassabuch '+dDE(today()),text:t})}catch(e){}}else copyOut()}
+async function shareFile(){const t=buildOut();if(!t){toast('Nichts zu teilen');return}
+ const name='Kassa_'+today()+'.txt';let file;try{file=new File(['\ufeff'+t+'\r\n'],name,{type:'text/plain'})}catch(e){file=null}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t+'\r\n'],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('Datei erstellt')}catch(e){toast('Datei-Teilen nicht möglich – bitte „Als Text teilen“')}}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+$('typ').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTyp(b.dataset.v)});
+$('fav').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){setKat(b.dataset.k);if(grpOf(b.dataset.k)==='Einkommen'||b.dataset.k==='Lohn DR')setTyp('in')}});
+$('kat').addEventListener('input',()=>{kat=$('kat').value.trim();favs();kinfo();if(grpOf(kat)==='Einkommen'||kat==='Lohn DR')setTyp('in')});
+$('quelle').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){quelle=quelle===b.dataset.q?'':b.dataset.q;quellen()}});
+$('f').addEventListener('submit',submit);$('cancel').addEventListener('click',resetF);
+$('del').addEventListener('click',()=>{if(editId&&confirm('Eintrag löschen?')){S.e=S.e.filter(x=>x.id!==editId);save();resetF();upd();toast('Gelöscht')}});
+$('list').addEventListener('click',e=>{const it=e.target.closest('[data-id]');if(it)edit(it.dataset.id)});
+$('arch').addEventListener('click',e=>{const it=e.target.closest('[data-id]');if(it&&confirm('Diesen Eintrag wieder als „offen“ markieren?')){const x=S.e.find(y=>y.id===it.dataset.id);if(x){x.x=null;save();upd()}}});
+$('copy').addEventListener('click',copyOut);$('share').addEventListener('click',shareText);$('shareFile').addEventListener('click',shareFile);
+$('done').addEventListener('click',()=>{const o=open();if(!o.length){toast('Keine offenen Einträge');return}if(confirm(`${o.length} Einträge in Excel eingefügt? Sie werden 30 Tage im Archiv aufbewahrt.`)){const n=Date.now();o.forEach(x=>x.x=n);save();upd();toast('Erledigt ✓')}});
+$('cmode').addEventListener('change',e=>{S.cmode=e.target.value;save();buildOut()});
+$('addk').addEventListener('click',()=>{const v=$('nk').value.trim();if(!v||allK().includes(v)){toast(v?'Gibt es schon':'Name fehlt');return}S.k.push(v);save();lists();$('nk').value='';toast('Kategorie angelegt')});
+$('addp').addEventListener('click',()=>{const v=$('np').value.trim();if(!v||[...PROJ0,...S.p].includes(v)){toast(v?'Gibt es schon':'Name fehlt');return}S.p.push(v);save();lists();$('np').value='';toast('Projekt angelegt')});
+$('wipe').addEventListener('click',()=>{if(open().length&&!confirm(`Achtung: ${open().length} offene Einträge sind noch nicht übertragen!`))return;if(confirm('Wirklich alles löschen?')){localStorage.removeItem(KEY);location.reload()}});
+lists();quellen();resetF();upd();
+})();
+</script></body></html>
